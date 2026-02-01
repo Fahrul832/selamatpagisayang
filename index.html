@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Kuis Cinta Mochi 🎓❤️</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- RESET & STYLE DASAR --- */
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+        font-family: "Nunito", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* --- WADAH UTAMA --- */
+      .game-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        border: 3px solid #fff;
+        border-radius: 30px;
+        padding: 20px;
+        width: 90%;
+        max-width: 400px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        position: relative;
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      /* --- TIMER BAR --- */
+      .timer-container {
+        width: 100%;
+        height: 10px;
+        background: #dfe6e9;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        position: relative;
+      }
+      .timer-bar {
+        height: 100%;
+        width: 100%;
+        background: #00cec9;
+        transition: width 0.1s linear;
+        border-radius: 10px;
+      }
+      .timer-bar.danger {
+        background: #ff7675;
+        animation: pulseRed 0.5s infinite;
+      }
+
+      /* --- HEADER --- */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .score-pill {
+        background: #fff;
+        padding: 5px 15px;
+        border-radius: 50px;
+        color: #6c5ce7;
+        font-weight: 800;
+        font-size: 1rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      /* --- AVATAR MOCHI --- */
+      .mochi-avatar {
+        font-size: 5rem;
+        display: block;
+        margin: 0 auto 5px;
+        transition: transform 0.2s;
+        cursor: pointer;
+        filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.1));
+      }
+      .mochi-avatar.bounce {
+        animation: bounce 0.5s infinite;
+      }
+      .mochi-avatar.shake {
+        animation: shake 0.5s;
+      }
+
+      /* --- AREA SOAL --- */
+      .question-box {
+        background: #fff;
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 20px;
+        position: relative;
+        min-height: 140px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s;
+      }
+      .question-text {
+        font-family: "Fredoka One", cursive;
+        font-size: 2.2rem;
+        color: #2d3436;
+        margin: 0;
+        line-height: 1.2;
+      }
+      /* Teks Khusus untuk Teka Teki Cinta */
+      .riddle-text {
+        font-size: 1.5rem;
+        color: #e84393;
+      }
+
+      .answer-placeholder {
+        font-family: "Fredoka One", cursive;
+        font-size: 2rem;
+        color: #a29bfe;
+        margin-top: 10px;
+        border-bottom: 3px dashed #dfe6e9;
+        min-width: 80px;
+      }
+
+      /* Bubble Chat */
+      .bubble {
+        background: #6c5ce7;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 12px;
+        position: absolute;
+        top: -30px;
+        right: 0;
+        font-size: 0.8rem;
+        font-weight: bold;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: 0.3s;
+        z-index: 10;
+      }
+      .bubble.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* --- AREA TOMBOL (KEYPAD & OPSI) --- */
+      #inputArea {
+        height: 260px;
+      } /* Tinggi tetap biar gak goyang */
+
+      /* Mode Angka */
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        height: 100%;
+      }
+      .btn {
+        background: white;
+        border: none;
+        border-radius: 15px;
+        font-family: "Fredoka One", cursive;
+        font-size: 1.3rem;
+        color: #636e72;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #dfe6e9;
+        transition: 0.1s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn:active {
+        transform: translateY(4px);
+        box-shadow: 0 0 0;
+      }
+      .btn-clear {
+        background: #ff7675;
+        color: white;
+        box-shadow: 0 4px 0 #d63031;
+      }
+      .btn-submit {
+        background: #00cec9;
+        color: white;
+        box-shadow: 0 4px 0 #00b894;
+        grid-column: span 3;
+      }
+
+      /* Mode Pilihan Ganda (Riddle) */
+      .options-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        justify-content: center;
+      }
+      .btn-option {
+        background: #ffeaa7;
+        color: #d35400;
+        width: 100%;
+        padding: 15px;
+        font-size: 1.2rem;
+        border-radius: 15px;
+        border: none;
+        font-family: "Nunito", sans-serif;
+        font-weight: 800;
+        box-shadow: 0 5px 0 #e17055;
+        cursor: pointer;
+        transition: 0.1s;
+      }
+      .btn-option:active {
+        transform: translateY(5px);
+        box-shadow: 0 0 0;
+      }
+      .btn-option.correct {
+        background: #55efc4;
+        color: #00b894;
+        box-shadow: 0 5px 0 #00b894;
+      }
+
+      /* --- SCREEN MENANG --- */
+      .screen-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        z-index: 50;
+        border-radius: 28px;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .screen-overlay.active {
+        display: flex;
+        animation: fadeIn 0.5s;
+      }
+
+      /* --- START OVERLAY (UNTUK AUDIO) --- */
+      #startOverlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(108, 92, 231, 0.95);
+        z-index: 100;
+        border-radius: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+
+      /* ANIMATIONS */
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+      @keyframes pulseRed {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-card">
+      <div id="startOverlay">
+        <div style="font-size: 4rem">🎮🔊</div>
+        <h1 style="margin: 10px 0">MOCHI MATH</h1>
+        <p>Pake suara biar seru!</p>
+        <button
+          onclick="startGame()"
+          style="
+            background: #fff;
+            color: #6c5ce7;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #a29bfe;
+          "
+        >
+          MULAI MAIN ▶️
+        </button>
+      </div>
+
+      <div class="header">
+        <div class="score-pill">❤️ <span id="scoreVal">0</span></div>
+        <div class="score-pill" style="background: #ffeaa7; color: #d35400">
+          Soal <span id="levelVal">1</span>
+        </div>
+      </div>
+
+      <div class="timer-container">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+
+      <div style="position: relative">
+        <div id="mochi" class="mochi-avatar">😺</div>
+        <div id="bubble" class="bubble">Semangat Fani! ❤️</div>
+      </div>
+
+      <div class="question-box">
+        <h2 class="question-text" id="qText">Siap?</h2>
+        <div class="answer-placeholder" id="userAns"></div>
+      </div>
+
+      <div id="inputArea"></div>
+
+      <div class="screen-overlay" id="winScreen">
+        <div style="font-size: 5rem; margin-bottom: 20px">👑😽</div>
+        <h1
+          style="
+            color: #6c5ce7;
+            margin: 0;
+            font-family: &quot;Fredoka One&quot;;
+          "
+        >
+          FANI JUARA!
+        </h1>
+        <p
+          style="
+            color: #636e72;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding: 0 20px;
+          "
+        >
+          Skor Kamu: <span id="finalScore">0</span><br />
+          "Kamu bukan cuma pinter Matemetika,<br />tapi pinter bikin aku
+          sayang."
+        </p>
+        <a
+          href="https://wa.me/62895622188096?text=Udah%20selesai%20main%20Mochi%20Math!%20Seru%20ada%20suaranya%20hehe.%20Aku%20sayang%20kamu%20%E2%9D%A4%EF%B8%8F"
+          style="
+            background: #00cec9;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-family: &quot;Fredoka One&quot;;
+            box-shadow: 0 5px 0 #00b894;
+            display: block;
+            margin-bottom: 10px;
+          "
+        >
+          LAPOR KE FAHRUL 📞
+        </a>
+        <button
+          onclick="location.reload()"
+          style="
+            background: none;
+            border: none;
+            color: #b2bec3;
+            cursor: pointer;
+          "
+        >
+          Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // --- AUDIO SYSTEM (Synthesizer) ---
+      // Kita bikin suara sendiri pake kode, jadi gak perlu file mp3 yang berat!
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      function playSound(type) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === "click") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(600, now);
+          gain.gain.setValueAtTime(0.1, now);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(500, now);
+          osc.frequency.exponentialRampToValueAtTime(1000, now + 0.1);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === "win") {
+          // Fanfare sederhana
+          [523, 659, 783, 1046].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "square";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.value = freq;
+            g.gain.value = 0.1;
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.2);
+          });
+        }
+      }
+
+      // --- GAME LOGIC ---
+      let currentAns = "";
+      let score = 0;
+      let qCount = 0;
+      let correctAnswer;
+      let isRiddle = false;
+      let timeLeft = 100;
+      let timerId;
+
+      // Elements
+      const elAns = document.getElementById("userAns");
+      const elQ = document.getElementById("qText");
+      const elScore = document.getElementById("scoreVal");
+      const elLevel = document.getElementById("levelVal");
+      const elMochi = document.getElementById("mochi");
+      const elBubble = document.getElementById("bubble");
+      const elInput = document.getElementById("inputArea");
+      const elTimer = document.getElementById("timerBar");
+
+      function startGame() {
+        document.getElementById("startOverlay").style.display = "none";
+        playSound("correct");
+        nextQuestion();
+      }
+
+      function startTimer() {
+        clearInterval(timerId);
+        timeLeft = 100;
+        elTimer.style.width = "100%";
+        elTimer.classList.remove("danger");
+
+        timerId = setInterval(() => {
+          timeLeft -= 1.5; // Kecepatan waktu
+          elTimer.style.width = timeLeft + "%";
+
+          if (timeLeft < 30) elTimer.classList.add("danger");
+          if (timeLeft <= 0) {
+            clearInterval(timerId);
+            handleAnswer(false); // Waktu habis = salah
+          }
+        }, 100);
+      }
+
+      function nextQuestion() {
+        qCount++;
+        elLevel.innerText = qCount;
+        currentAns = "";
+
+        // Setiap soal ke-4 adalah TEKA TEKI CINTA (Riddle)
+        if (qCount % 4 === 0) {
+          generateRiddle();
+        } else {
+          generateMath();
+        }
+        startTimer();
+      }
+
+      function generateMath() {
+        isRiddle = false;
+        // Mode Keypad Angka
+        renderKeypad();
+        elAns.style.display = "block";
+        elQ.classList.remove("riddle-text");
+
+        let num1 = Math.floor(Math.random() * (qCount * 2 + 5)) + 1;
+        let num2 = Math.floor(Math.random() * 10) + 1;
+
+        if (Math.random() > 0.5) {
+          elQ.innerHTML = `${num1} + ${num2} = ?`;
+          correctAnswer = num1 + num2;
+        } else {
+          let big = Math.max(num1, num2);
+          let small = Math.min(num1, num2);
+          elQ.innerHTML = `${big} - ${small} = ?`;
+          correctAnswer = big - small;
+        }
+        elAns.innerText = "?";
+      }
+
+      function generateRiddle() {
+        isRiddle = true;
+        elAns.style.display = "none"; // Sembunyikan tempat jawab angka
+        elQ.classList.add("riddle-text");
+
+        // Database Soal Gombal
+        const riddles = [
+          {
+            q: "Wanita paling cantik sedunia?",
+            a: "Fani",
+            opts: ["Mochi", "Tetangga", "Fani"],
+          },
+          {
+            q: "Siapa yang paling sayang Fani?",
+            a: "Fahrul",
+            opts: ["Fahrul", "Tukang Bakso", "Alien"],
+          },
+          {
+            q: "100% - 1% Kangen =",
+            a: "99% Rindu",
+            opts: ["0%", "99% Rindu", "50%"],
+          },
+          {
+            q: "Obat capek paling ampuh?",
+            a: "Disemangatin Ayang",
+            opts: ["Tidur", "Makan", "Disemangatin Ayang"],
+          },
+        ];
+
+        const r = riddles[Math.floor(Math.random() * riddles.length)];
+        elQ.innerText = r.q;
+        correctAnswer = r.a;
+
+        renderOptions(r.opts);
+      }
+
+      // --- RENDER INPUT UI ---
+      function renderKeypad() {
+        elInput.innerHTML = `
+                <div class="keypad">
+                    <button class="btn" onclick="press(1)">1</button>
+                    <button class="btn" onclick="press(2)">2</button>
+                    <button class="btn" onclick="press(3)">3</button>
+                    <button class="btn" onclick="press(4)">4</button>
+                    <button class="btn" onclick="press(5)">5</button>
+                    <button class="btn" onclick="press(6)">6</button>
+                    <button class="btn" onclick="press(7)">7</button>
+                    <button class="btn" onclick="press(8)">8</button>
+                    <button class="btn" onclick="press(9)">9</button>
+                    <button class="btn btn-clear" onclick="clearAns()">C</button>
+                    <button class="btn" onclick="press(0)">0</button>
+                    <button class="btn btn-submit" onclick="checkMath()">JAWAB ✨</button>
+                </div>`;
+      }
+
+      function renderOptions(options) {
+        // Acak posisi jawaban
+        options.sort(() => Math.random() - 0.5);
+
+        let html = `<div class="options-grid">`;
+        options.forEach((opt) => {
+          html += `<button class="btn-option" onclick="checkRiddle('${opt}')">${opt}</button>`;
+        });
+        html += `</div>`;
+        elInput.innerHTML = html;
+      }
+
+      // --- INTERACTION ---
+      function press(num) {
+        playSound("click");
+        if (currentAns.length < 4) {
+          currentAns += num;
+          elAns.innerText = currentAns;
+          elAns.style.color = "#2d3436";
+          elMochi.innerText = "🤔";
+        }
+      }
+      function clearAns() {
+        playSound("click");
+        currentAns = "";
+        elAns.innerText = "?";
+      }
+
+      function checkMath() {
+        if (currentAns === "") return;
+        handleAnswer(parseInt(currentAns) === correctAnswer);
+      }
+
+      function checkRiddle(ans) {
+        handleAnswer(ans === correctAnswer);
+      }
+
+      function handleAnswer(isCorrect) {
+        clearInterval(timerId);
+
+        if (isCorrect) {
+          playSound("correct");
+          score += 10;
+          reactMochi(true);
+
+          // Menang di skor 100
+          if (score >= 100) {
+            setTimeout(gameWin, 1000);
+          } else {
+            setTimeout(nextQuestion, 1200);
+          }
+        } else {
+          playSound("wrong");
+          reactMochi(false);
+          if (isRiddle) {
+            // Kalau salah tebak teki, kasih kesempatan ulang tapi waktu jalan
+            showBubble("Salah sayang! 😜");
+            startTimer();
+          } else {
+            elAns.style.color = "red";
+            setTimeout(nextQuestion, 1200); // Lanjut soal baru walau salah
+          }
+        }
+        elScore.innerText = score;
+      }
+
+      function reactMochi(good) {
+        if (good) {
+          elMochi.innerText = "😻";
+          elMochi.className = "mochi-avatar bounce";
+          showBubble("Pinter Banget! ❤️");
+        } else {
+          elMochi.innerText = "🙀";
+          elMochi.className = "mochi-avatar shake";
+          showBubble("Yah Salah.. 🥺");
+        }
+      }
+
+      function showBubble(text) {
+        elBubble.innerText = text;
+        elBubble.classList.add("show");
+        setTimeout(() => elBubble.classList.remove("show"), 2000);
+      }
+
+      function gameWin() {
+        playSound("win");
+        document.getElementById("finalScore").innerText = score;
+        document.getElementById("winScreen").classList.add("active");
+
+        // Confetti
+        for (let i = 0; i < 30; i++) {
+          const c = document.createElement("div");
+          c.style.position = "fixed";
+          c.style.left = Math.random() * 100 + "vw";
+          c.style.top = "-10px";
+          c.style.width = "10px";
+          c.style.height = "10px";
+          c.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+          c.style.animation = `bounce ${Math.random() * 2 + 1}s infinite`;
+          document.body.appendChild(c);
+        }
+      }
+    </script>
+  </body>
+</html>
